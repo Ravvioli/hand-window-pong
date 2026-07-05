@@ -1,0 +1,10 @@
+{
+  "name": "multi-window-pong",
+  "version": "1.0.0",
+  "private": false,
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node physics.test.js && node windowRegistry.test.js && node viewport.test.js"
+  }
+}
