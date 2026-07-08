@@ -14,7 +14,7 @@ globalThis.localStorage = {
 const tick = (ball, rects) => {
   const physics = new Physics();
   physics.ball = ball;
-  return physics.tick(rects, 50).particles[0];
+  return physics.tick(rects, 50);
 };
 
 const touching = tick(

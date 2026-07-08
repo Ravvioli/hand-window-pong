@@ -1,6 +1,6 @@
 import { viewportRect } from "./viewport.js";
 
-const TRAIL = 360;
+const TRAIL = 72;
 
 export class Renderer {
   constructor(canvas) {
@@ -29,14 +29,10 @@ export class Renderer {
     if (!state) return;
 
     const viewport = viewportRect();
-    const particles = state.particles || [state];
-    this.points.push(
-      ...particles.map((ball, i) => ({
-        x: ball.x - viewport.x,
-        y: ball.y - viewport.y,
-        hue: now / 28 + i * 18,
-      })),
-    );
+    const ball = state.particles?.[0] || state;
+    const p = { x: ball.x - viewport.x, y: ball.y - viewport.y, hue: now / 28 };
+    const last = this.points.at(-1);
+    if (!last || Math.hypot(last.x - p.x, last.y - p.y) > 0.5) this.points.push(p);
     this.points = this.points.slice(-TRAIL);
 
     ctx.globalCompositeOperation = "lighter";
@@ -67,10 +63,8 @@ export class Renderer {
 
     ctx.shadowBlur = 0;
     ctx.fillStyle = "rgba(255,255,255,0.96)";
-    for (const ball of particles) {
-      ctx.beginPath();
-      ctx.arc(ball.x - viewport.x, ball.y - viewport.y, 4, 0, Math.PI * 2);
-      ctx.fill();
-    }
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 5, 0, Math.PI * 2);
+    ctx.fill();
   }
 }
