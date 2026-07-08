@@ -14,7 +14,7 @@ globalThis.localStorage = {
 const tick = (ball, rects) => {
   const physics = new Physics();
   physics.ball = ball;
-  return physics.tick(rects, 50);
+  return physics.tick(rects, 50).particles[0];
 };
 
 const touching = tick(
@@ -25,7 +25,7 @@ const touching = tick(
   ],
 );
 assert.equal(touching.x, 105);
-assert.equal(touching.vx, 300);
+assert.equal(Math.round(touching.vx), 299);
 
 const gap = tick(
   { x: 90, y: 50, vx: 300, vy: 0, t: 0 },
@@ -35,14 +35,14 @@ const gap = tick(
   ],
 );
 assert.equal(gap.x, 90);
-assert.equal(gap.vx, -300);
+assert.equal(Math.round(gap.vx), -275);
 
 const edge = tick(
   { x: 90, y: 50, vx: 300, vy: 0, t: 0 },
   [{ id: "only", x: 0, y: 0, w: 100, h: 100, lastSeen: Date.now() }],
 );
 assert.equal(edge.x, 90);
-assert.equal(edge.vx, -300);
+assert.equal(Math.round(edge.vx), -275);
 
 const reseeded = tick(
   { x: 490, y: 100, vx: 100, vy: 0, t: 0 },

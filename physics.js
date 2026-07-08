@@ -1,5 +1,6 @@
 const BALL_KEY = "pong:ball";
 const RADIUS = 8;
+const COUNT = 18;
 
 const readJson = (key, fallback) => {
   try {
@@ -24,6 +25,12 @@ const seedBall = (rects) => {
   };
 };
 
+const seedState = (rects, now) => ({
+  particles: Array.from({ length: COUNT }, () => seedBall(rects)),
+  hand: null,
+  t: now,
+});
+
 export class Physics {
   constructor() {
     this.ball = null;
@@ -38,46 +45,62 @@ export class Physics {
     return this.ball;
   }
 
-  tick(rects, now) {
+  tick(rects, now, hand = null) {
     if (!rects.length) return null;
-    this.ball ||= readJson(BALL_KEY, null) || seedBall(rects);
+    this.ball ||= readJson(BALL_KEY, null) || seedState(rects, now);
+    if (!this.ball.particles) this.ball = { particles: [this.ball], hand: null, t: this.ball.t };
 
     const dt = Math.min((now - this.ball.t) / 1000, 0.05);
-    let { x, y, vx, vy } = this.ball;
+    const particles = this.ball.particles.map((particle) => {
+      let { x, y, vx, vy } = particle;
 
-    let nx = x + vx * dt;
-    if (vx !== 0) {
-      const edgeX = vx > 0 ? nx + RADIUS : nx - RADIUS;
-      if (!coveredAt(rects, edgeX, y)) {
-        nx = x;
-        vx = -vx;
+      if (hand?.fresh) {
+        const dx = hand.x - x;
+        const dy = hand.y - y;
+        const d2 = Math.max(dx * dx + dy * dy, 900);
+        const pull = (hand.pinch ? 260000 : 85000) / d2;
+        vx += dx * pull * dt;
+        vy += dy * pull * dt;
+        if (hand.pinch && Math.random() < 0.035) {
+          vx += hand.vx * 0.35;
+          vy += hand.vy * 0.35;
+        }
       }
-    }
 
-    let ny = y + vy * dt;
-    if (vy !== 0) {
-      const edgeY = vy > 0 ? ny + RADIUS : ny - RADIUS;
-      if (!coveredAt(rects, nx, edgeY)) {
-        ny = y;
-        vy = -vy;
+      let nx = x + vx * dt;
+      if (vx !== 0) {
+        const edgeX = vx > 0 ? nx + RADIUS : nx - RADIUS;
+        if (!coveredAt(rects, edgeX, y)) {
+          nx = x;
+          vx = -vx * 0.92;
+        }
       }
-    }
 
-    let next = { x: nx, y: ny, vx, vy, t: now };
+      let ny = y + vy * dt;
+      if (vy !== 0) {
+        const edgeY = vy > 0 ? ny + RADIUS : ny - RADIUS;
+        if (!coveredAt(rects, nx, edgeY)) {
+          ny = y;
+          vy = -vy * 0.92;
+        }
+      }
 
-    if (
-      !Number.isFinite(next.x) ||
-      !Number.isFinite(next.y) ||
-      !coveredAt(rects, next.x, next.y)
-    ) {
-      next = seedBall(rects);
-    }
+      vx *= 0.996;
+      vy *= 0.996;
 
-    this.ball = next;
+      const next = { x: nx, y: ny, vx, vy, t: now };
+      return !Number.isFinite(next.x) ||
+        !Number.isFinite(next.y) ||
+        !coveredAt(rects, next.x, next.y)
+        ? seedBall(rects)
+        : next;
+    });
+
+    this.ball = { particles, hand, t: now };
     if (now - this.lastWrite > 16) {
-      localStorage.setItem(BALL_KEY, JSON.stringify(next));
+      localStorage.setItem(BALL_KEY, JSON.stringify(this.ball));
       this.lastWrite = now;
     }
-    return next;
+    return this.ball;
   }
 }
