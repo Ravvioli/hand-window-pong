@@ -1,6 +1,8 @@
 const BALL_KEY = "pong:ball";
 const RADIUS = 8;
 const WRITE_MS = 33;
+const BASE_SPEED = 720;
+const MAX_SPEED = 1800;
 
 const readJson = (key, fallback) => {
   try {
@@ -19,8 +21,8 @@ const seedBall = (rects) => {
   return {
     x: b.x + b.w / 2,
     y: b.y + b.h / 2,
-    vx: Math.cos(angle) * 420,
-    vy: Math.sin(angle) * 420,
+    vx: Math.cos(angle) * BASE_SPEED,
+    vy: Math.sin(angle) * BASE_SPEED,
     t: performance.now(),
   };
 };
@@ -90,6 +92,11 @@ export class Physics {
 
     vx *= 0.996;
     vy *= 0.996;
+    const speed = Math.hypot(vx, vy);
+    if (speed > MAX_SPEED) {
+      vx = (vx / speed) * MAX_SPEED;
+      vy = (vy / speed) * MAX_SPEED;
+    }
 
     let next = { x: nx, y: ny, vx, vy, hand, t: now };
     if (

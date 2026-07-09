@@ -68,3 +68,9 @@ const pulledByCachedHand = tick(
   { x: 120, y: 80, vx: 0, vy: 0, pinch: false, fresh: false },
 );
 assert.ok(pulledByCachedHand.vx > 0);
+
+const capped = tick(
+  { x: 150, y: 100, vx: 5000, vy: 0, t: 0 },
+  [{ id: "only", x: 0, y: 0, w: 1000, h: 1000, lastSeen: Date.now() }],
+);
+assert.equal(Math.round(Math.hypot(capped.vx, capped.vy)), 1800);
