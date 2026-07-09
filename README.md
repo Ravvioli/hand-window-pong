@@ -1,21 +1,23 @@
-# Multi-Window Pong
+# Hand Window Pong
 
-A tiny browser experiment where one glowing ball moves across multiple real browser windows as if the desktop were one shared table. The host window can also render your webcam hand as a neon skeleton: move your index finger to pull the ball, pinch to snap the ball to your fingertip, and flick to throw it.
+A tiny browser experiment where your hand controls one glowing ball across multiple real browser windows.
 
-Open the same URL in two or three separate windows, arrange them on your screen, and the ball will cross between touching windows. Empty space between windows behaves like a wall.
+Open the same URL in two or three separate windows, allow camera access, and move your index finger. MediaPipe tracks your hand, renders it as a translucent neon skeleton, and lets you pull the ball around the desktop. Pinch to snap the ball to your fingertip, then flick to throw it.
+
+The windows behave like one shared table: touching windows are connected rooms, and empty space between windows is a wall.
 
 ## How It Works
 
-Browser windows from the same origin can communicate through `localStorage`. When one window writes to `localStorage`, every other open window receives a `storage` event.
+Browser windows from the same origin can communicate through `localStorage`. When one window writes to `localStorage`, every other open window receives a `storage` event. This project uses that as a tiny message bus.
 
-This project uses that as a tiny message bus:
+The trick:
 
 1. Each window writes its screen rectangle: `screenX`, `screenY`, `innerWidth`, and `innerHeight`.
 2. All windows keep a live registry of the other windows.
 3. The window with the lowest id becomes the host.
 4. Only the host runs physics.
-5. The host runs MediaPipe Hand Landmarker in the browser, if camera permission is granted.
-6. The host broadcasts the ball and hand positions through `localStorage`.
+5. The host runs MediaPipe Hand Landmarker in the browser.
+6. The host broadcasts the ball and neon hand skeleton through `localStorage`.
 7. Every window renders the same global positions relative to its own `screenX/screenY`.
 
 That means each canvas is just a viewport into one shared screen-space coordinate system.
@@ -38,7 +40,7 @@ Then open:
 http://127.0.0.1:8000/
 ```
 
-Use separate browser windows, not tabs. Allow camera access in the host window if you want hand control.
+Use separate browser windows, not tabs. Allow camera access in the host window.
 
 ## Test
 
@@ -48,7 +50,7 @@ node windowRegistry.test.js
 node viewport.test.js
 ```
 
-The tests cover the important weird parts: open-room collision, hidden tab host election, and shared screen coordinates.
+The tests cover the important weird parts: open-room collision, hidden tab host election, shared screen coordinates, hand snapping, and speed limiting.
 
 ## Files
 
