@@ -11,10 +11,10 @@ globalThis.localStorage = {
   setItem: (key, value) => store.set(key, value),
 };
 
-const tick = (ball, rects) => {
+const tick = (ball, rects, hand = null) => {
   const physics = new Physics();
   physics.ball = ball;
-  return physics.tick(rects, 50);
+  return physics.tick(rects, 50, hand);
 };
 
 const touching = tick(
@@ -61,3 +61,10 @@ const grabbed = physics.tick(
 assert.equal(grabbed.x, 120);
 assert.equal(grabbed.y, 80);
 assert.equal(grabbed.vx, 160);
+
+const pulledByCachedHand = tick(
+  { x: 50, y: 50, vx: 0, vy: 0, t: 0 },
+  [{ id: "only", x: 0, y: 0, w: 300, h: 200, lastSeen: Date.now() }],
+  { x: 120, y: 80, vx: 0, vy: 0, pinch: false, fresh: false },
+);
+assert.ok(pulledByCachedHand.vx > 0);

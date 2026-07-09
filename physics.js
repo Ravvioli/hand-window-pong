@@ -1,5 +1,6 @@
 const BALL_KEY = "pong:ball";
 const RADIUS = 8;
+const WRITE_MS = 33;
 
 const readJson = (key, fallback) => {
   try {
@@ -46,11 +47,11 @@ export class Physics {
     const dt = Math.min((now - this.ball.t) / 1000, 0.05);
     let { x, y, vx, vy } = this.ball;
 
-    if (hand?.fresh) {
+    if (hand) {
       if (hand.pinch && coveredAt(rects, hand.x, hand.y)) {
         const next = { x: hand.x, y: hand.y, vx: hand.vx * 0.8, vy: hand.vy * 0.8, hand, t: now };
         this.ball = next;
-        if (now - this.lastWrite > 16) {
+        if (now - this.lastWrite > WRITE_MS) {
           localStorage.setItem(BALL_KEY, JSON.stringify(this.ball));
           this.lastWrite = now;
         }
@@ -100,7 +101,7 @@ export class Physics {
     }
 
     this.ball = next;
-    if (now - this.lastWrite > 16) {
+    if (now - this.lastWrite > WRITE_MS) {
       localStorage.setItem(BALL_KEY, JSON.stringify(this.ball));
       this.lastWrite = now;
     }

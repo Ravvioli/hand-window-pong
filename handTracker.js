@@ -3,6 +3,7 @@ import { viewportRect } from "./viewport.js";
 const TASKS_URL = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@latest";
 const MODEL_URL =
   "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/latest/hand_landmarker.task";
+const DETECT_MS = 50;
 
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
@@ -12,6 +13,7 @@ export class HandTracker {
     this.video.muted = true;
     this.video.playsInline = true;
     this.last = null;
+    this.lastDetect = 0;
     this.state = null;
     this.error = null;
   }
@@ -46,6 +48,8 @@ export class HandTracker {
       return this.state;
     }
     if (!this.ready || this.video.readyState < 2) return this.state;
+    if (now - this.lastDetect < DETECT_MS) return this.state && { ...this.state, fresh: false };
+    this.lastDetect = now;
 
     let result;
     try {
@@ -65,11 +69,11 @@ export class HandTracker {
     const tip = hand[8];
     const thumb = hand[4];
     const landmarks = hand.map((point) => ({
-      x: viewport.x + (1 - point.x) * viewport.w,
-      y: viewport.y + point.y * viewport.h,
+      x: Math.round(viewport.x + (1 - point.x) * viewport.w),
+      y: Math.round(viewport.y + point.y * viewport.h),
     }));
-    const x = viewport.x + (1 - tip.x) * viewport.w;
-    const y = viewport.y + tip.y * viewport.h;
+    const x = landmarks[8].x;
+    const y = landmarks[8].y;
     const pinch = dist(tip, thumb) < 0.055;
     const last = this.last;
 

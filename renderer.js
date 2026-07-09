@@ -1,6 +1,6 @@
 import { viewportRect } from "./viewport.js";
 
-const TRAIL = 72;
+const TRAIL = 48;
 const HAND_LINES = [
   [0, 1],
   [1, 2],
@@ -64,11 +64,11 @@ export class Renderer {
     this.points.forEach((point, i) => {
       const age = i / Math.max(this.points.length - 1, 1);
       const ease = 1 - Math.pow(1 - age, 3);
-      const r = 1 + ease * 13;
+      const r = 1 + ease * 11;
       const a = ease * ease;
       const color = `hsla(${(point.hue + i * 4) % 360},100%,60%,${a})`;
       ctx.fillStyle = color;
-      ctx.shadowBlur = i > this.points.length - 5 ? 20 : 0;
+      ctx.shadowBlur = i > this.points.length - 4 ? 16 : 0;
       ctx.shadowColor = color;
       ctx.beginPath();
       ctx.arc(point.x, point.y, r, 0, Math.PI * 2);
@@ -83,7 +83,7 @@ export class Renderer {
       const hand = { x: state.hand.x - viewport.x, y: state.hand.y - viewport.y };
       ctx.strokeStyle = state.hand.pinch ? "rgba(255,255,255,0.95)" : "rgba(0,255,255,0.75)";
       ctx.lineWidth = 2;
-      ctx.shadowBlur = 24;
+      ctx.shadowBlur = 14;
       ctx.shadowColor = state.hand.pinch ? "#fff" : "#00ffff";
       if (landmarks?.length === 21) {
         ctx.beginPath();
@@ -96,7 +96,7 @@ export class Renderer {
         ctx.fillStyle = state.hand.pinch ? "rgba(255,255,255,0.95)" : "rgba(0,255,255,0.75)";
         for (const point of landmarks) {
           ctx.beginPath();
-          ctx.arc(point.x, point.y, 3.5, 0, Math.PI * 2);
+          ctx.arc(point.x, point.y, 3, 0, Math.PI * 2);
           ctx.fill();
         }
       }
