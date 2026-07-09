@@ -1,6 +1,6 @@
 # Multi-Window Pong
 
-A tiny browser experiment where one glowing ball moves across multiple real browser windows as if the desktop were one shared table. The host window can also use your webcam hand as a gravity point: move your index finger to pull the ball, pinch to make the pull stronger, and flick to throw it.
+A tiny browser experiment where one glowing ball moves across multiple real browser windows as if the desktop were one shared table. The host window can also render your webcam hand as a neon skeleton: move your index finger to pull the ball, pinch to snap the ball to your fingertip, and flick to throw it.
 
 Open the same URL in two or three separate windows, arrange them on your screen, and the ball will cross between touching windows. Empty space between windows behaves like a wall.
 

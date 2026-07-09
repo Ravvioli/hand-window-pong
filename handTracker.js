@@ -64,6 +64,10 @@ export class HandTracker {
     const viewport = viewportRect();
     const tip = hand[8];
     const thumb = hand[4];
+    const landmarks = hand.map((point) => ({
+      x: viewport.x + (1 - point.x) * viewport.w,
+      y: viewport.y + point.y * viewport.h,
+    }));
     const x = viewport.x + (1 - tip.x) * viewport.w;
     const y = viewport.y + tip.y * viewport.h;
     const pinch = dist(tip, thumb) < 0.055;
@@ -74,6 +78,7 @@ export class HandTracker {
       y,
       vx: last ? (x - last.x) / Math.max((now - last.t) / 1000, 0.016) : 0,
       vy: last ? (y - last.y) / Math.max((now - last.t) / 1000, 0.016) : 0,
+      landmarks,
       pinch,
       fresh: true,
       t: now,

@@ -50,3 +50,14 @@ const reseeded = tick(
 );
 assert.equal(reseeded.x, 150);
 assert.equal(reseeded.y, 100);
+
+const physics = new Physics();
+physics.ball = { x: 50, y: 50, vx: 0, vy: 0, t: 0 };
+const grabbed = physics.tick(
+  [{ id: "only", x: 0, y: 0, w: 300, h: 200, lastSeen: Date.now() }],
+  50,
+  { x: 120, y: 80, vx: 200, vy: -100, pinch: true, fresh: true },
+);
+assert.equal(grabbed.x, 120);
+assert.equal(grabbed.y, 80);
+assert.equal(grabbed.vx, 160);

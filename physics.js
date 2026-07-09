@@ -47,6 +47,16 @@ export class Physics {
     let { x, y, vx, vy } = this.ball;
 
     if (hand?.fresh) {
+      if (hand.pinch && coveredAt(rects, hand.x, hand.y)) {
+        const next = { x: hand.x, y: hand.y, vx: hand.vx * 0.8, vy: hand.vy * 0.8, hand, t: now };
+        this.ball = next;
+        if (now - this.lastWrite > 16) {
+          localStorage.setItem(BALL_KEY, JSON.stringify(this.ball));
+          this.lastWrite = now;
+        }
+        return this.ball;
+      }
+
       const dx = hand.x - x;
       const dy = hand.y - y;
       const d2 = Math.max(dx * dx + dy * dy, 900);
